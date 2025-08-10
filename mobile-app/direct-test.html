@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نقوة - اختبار التطبيق المحمول</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #1DB584, #2DD4BF);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            max-width: 400px;
+            width: 100%;
+            text-align: center;
+        }
+        .logo {
+            font-size: 48px;
+            font-weight: bold;
+            color: #1DB584;
+            margin-bottom: 20px;
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 24px;
+        }
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+        .status {
+            background: #f0f9ff;
+            border: 2px solid #0ea5e9;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        .status.success {
+            background: #f0fdf4;
+            border-color: #22c55e;
+        }
+        .status.error {
+            background: #fef2f2;
+            border-color: #ef4444;
+        }
+        .button {
+            background: #1DB584;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 10px;
+            transition: all 0.3s;
+        }
+        .button:hover {
+            background: #159f6a;
+            transform: translateY(-2px);
+        }
+        .button.secondary {
+            background: #CD8B7A;
+        }
+        .button.secondary:hover {
+            background: #b67763;
+        }
+        .test-results {
+            margin-top: 20px;
+            text-align: right;
+        }
+        .test-item {
+            padding: 10px;
+            margin: 5px 0;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .test-item.pass {
+            background: #dcfce7;
+            color: #166534;
+        }
+        .test-item.fail {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="logo">🇸🇦 نقوة</div>
+        <h1>اختبار التطبيق المحمول</h1>
+        <p class="subtitle">اختبار الاتصال بخادم نقوة والتأكد من عمل جميع الوظائف</p>
+        
+        <div id="status" class="status">
+            <strong>حالة الاتصال:</strong> جاري الفحص...
+        </div>
+
+        <button class="button" onclick="testConnection()">اختبار الاتصال</button>
+        <button class="button secondary" onclick="testLogin()">اختبار تسجيل الدخول</button>
+        
+        <div id="results" class="test-results" style="display:none;">
+            <h3>نتائج الاختبار:</h3>
+        </div>
+
+        <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid #eee;">
+            <p><strong>بيانات الاختبار:</strong></p>
+            <p>البريد: majed@nuqwatech.com</p>
+            <p>كلمة المرور: 123456</p>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:5000/api';
+        
+        async function testConnection() {
+            const status = document.getElementById('status');
+            const results = document.getElementById('results');
+            
+            status.innerHTML = '<strong>حالة الاتصال:</strong> جاري الاختبار...';
+            status.className = 'status';
+            
+            const tests = [];
+            
+            try {
+                // Test 1: Server connection
+                const response = await fetch(`${API_BASE}/artworks`);
+                tests.push({
+                    name: 'اتصال الخادم',
+                    passed: response.ok,
+                    details: `HTTP ${response.status}`
+                });
+                
+                // Test 2: Artworks data
+                if (response.ok) {
+                    const artworks = await response.json();
+                    tests.push({
+                        name: 'بيانات الأعمال الفنية',
+                        passed: Array.isArray(artworks) && artworks.length > 0,
+                        details: `${artworks.length} عمل فني`
+                    });
+                }
+                
+                // Test 3: Heritage data
+                const heritageResponse = await fetch(`${API_BASE}/heritage`);
+                if (heritageResponse.ok) {
+                    const heritage = await heritageResponse.json();
+                    tests.push({
+                        name: 'بيانات التراث',
+                        passed: Array.isArray(heritage) && heritage.length > 0,
+                        details: `${heritage.length} عنصر تراثي`
+                    });
+                }
+                
+            } catch (error) {
+                tests.push({
+                    name: 'اتصال الخادم',
+                    passed: false,
+                    details: error.message
+                });
+            }
+            
+            displayResults(tests);
+        }
+        
+        async function testLogin() {
+            const status = document.getElementById('status');
+            
+            status.innerHTML = '<strong>حالة الاتصال:</strong> جاري اختبار تسجيل الدخول...';
+            status.className = 'status';
+            
+            try {
+                const response = await fetch(`${API_BASE}/signin`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    credentials: 'include',
+                    body: JSON.stringify({
+                        email: 'majed@nuqwatech.com',
+                        password: '123456'
+                    })
+                });
+                
+                if (response.ok) {
+                    // Test getting user data
+                    const userResponse = await fetch(`${API_BASE}/user`, {
+                        credentials: 'include'
+                    });
+                    
+                    if (userResponse.ok) {
+                        const user = await userResponse.json();
+                        status.innerHTML = `<strong>نجح تسجيل الدخول!</strong><br>مرحباً ${user.firstName} ${user.lastName}`;
+                        status.className = 'status success';
+                    } else {
+                        throw new Error('فشل في جلب بيانات المستخدم');
+                    }
+                } else {
+                    throw new Error('فشل في تسجيل الدخول');
+                }
+                
+            } catch (error) {
+                status.innerHTML = `<strong>خطأ:</strong> ${error.message}`;
+                status.className = 'status error';
+            }
+        }
+        
+        function displayResults(tests) {
+            const results = document.getElementById('results');
+            const status = document.getElementById('status');
+            
+            const allPassed = tests.every(test => test.passed);
+            
+            if (allPassed) {
+                status.innerHTML = '<strong>حالة الاتصال:</strong> ✅ جميع الاختبارات نجحت';
+                status.className = 'status success';
+            } else {
+                status.innerHTML = '<strong>حالة الاتصال:</strong> ❌ بعض الاختبارات فشلت';
+                status.className = 'status error';
+            }
+            
+            results.innerHTML = '<h3>نتائج الاختبار:</h3>' + 
+                tests.map(test => `
+                    <div class="test-item ${test.passed ? 'pass' : 'fail'}">
+                        <span>${test.name}</span>
+                        <span>${test.passed ? '✅' : '❌'} ${test.details}</span>
+                    </div>
+                `).join('');
+            
+            results.style.display = 'block';
+        }
+        
+        // Auto-run connection test on load
+        setTimeout(testConnection, 1000);
+    </script>
+</body>
+</html>

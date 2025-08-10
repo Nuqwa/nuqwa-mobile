@@ -1,0 +1,52 @@
+{
+  "expo": {
+    "name": "نقوة - NUQWA",
+    "slug": "nuqwa-mobile",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#1DB584"
+    },
+    "assetBundlePatterns": [
+      "**/*"
+    ],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.nuqwa.mobile",
+      "buildNumber": "1.0.0",
+      "infoPlist": {
+        "NSCameraUsageDescription": "يحتاج التطبيق للوصول للكاميرا لرفع الأعمال الفنية",
+        "NSPhotoLibraryUsageDescription": "يحتاج التطبيق للوصول لمعرض الصور لرفع الأعمال الفنية",
+        "NSLocationWhenInUseUsageDescription": "يحتاج التطبيق للموقع لعرض الأعمال الفنية القريبة منك"
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#1DB584"
+      },
+      "package": "com.nuqwa.mobile",
+      "versionCode": 1,
+      "permissions": [
+        "android.permission.CAMERA",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.ACCESS_FINE_LOCATION",
+        "android.permission.ACCESS_COARSE_LOCATION"
+      ]
+    },
+
+
+    "extra": {
+      "eas": {
+        "projectId": "cce4eb88-f618-4419-b1f4-c250be7019f4"
+      }
+    },
+    "owner": "nuqwa-tech",
+    "runtimeVersion": "1.0.0"
+  }
+}

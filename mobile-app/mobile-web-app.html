@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>نقوة - التطبيق المحمول</title>
+    <link rel="icon" href="data:text/plain;base64,8J+HuPCfh6w=" type="text/x-icon">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f5f5f5;
+            color: #333;
+            overflow-x: hidden;
+        }
+
+        /* Mobile-first design */
+        .mobile-container {
+            max-width: 414px;
+            margin: 0 auto;
+            background: white;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #1DB584, #2DD4BF);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .tagline {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        /* Navigation */
+        .nav-tabs {
+            display: flex;
+            background: white;
+            border-top: 1px solid #eee;
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 414px;
+            z-index: 100;
+        }
+
+        .nav-tab {
+            flex: 1;
+            padding: 12px 8px;
+            text-align: center;
+            border: none;
+            background: none;
+            color: #666;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .nav-tab.active {
+            color: #1DB584;
+            background: #f0fdf4;
+        }
+
+        .nav-icon {
+            font-size: 20px;
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        /* Content */
+        .content {
+            padding: 20px;
+            padding-bottom: 80px;
+        }
+
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        /* Cards */
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 16px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .artwork-card {
+            display: flex;
+            gap: 12px;
+            padding: 12px;
+            border: 1px solid #eee;
+            border-radius: 8px;
+            margin-bottom: 12px;
+        }
+
+        .artwork-image {
+            width: 80px;
+            height: 80px;
+            border-radius: 8px;
+            background: #f0f0f0;
+            background-size: cover;
+            background-position: center;
+        }
+
+        .artwork-info h4 {
+            font-size: 16px;
+            margin-bottom: 4px;
+            color: #333;
+        }
+
+        .artwork-artist {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        .artwork-price {
+            color: #1DB584;
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        /* Buttons */
+        .btn {
+            background: #1DB584;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            width: 100%;
+            margin: 8px 0;
+            transition: all 0.3s;
+        }
+
+        .btn:hover {
+            background: #159f6a;
+        }
+
+        .btn-secondary {
+            background: #CD8B7A;
+        }
+
+        .btn-secondary:hover {
+            background: #b67763;
+        }
+
+        /* Login Form */
+        .login-form {
+            padding: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #333;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #eee;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #1DB584;
+        }
+
+        /* Status Messages */
+        .status {
+            padding: 12px;
+            border-radius: 8px;
+            margin: 16px 0;
+            text-align: center;
+        }
+
+        .status.success {
+            background: #f0fdf4;
+            color: #166534;
+            border: 1px solid #22c55e;
+        }
+
+        .status.error {
+            background: #fef2f2;
+            color: #991b1b;
+            border: 1px solid #ef4444;
+        }
+
+        .status.loading {
+            background: #f0f9ff;
+            color: #1e40af;
+            border: 1px solid #3b82f6;
+        }
+
+        /* Loading Spinner */
+        .spinner {
+            width: 24px;
+            height: 24px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #1DB584;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+            margin-left: 8px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Quick Actions */
+        .quick-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .quick-action {
+            background: white;
+            border: 1px solid #eee;
+            border-radius: 12px;
+            padding: 16px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .quick-action:hover {
+            border-color: #1DB584;
+            transform: translateY(-2px);
+        }
+
+        .quick-action-icon {
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+
+        .quick-action-title {
+            font-weight: 500;
+            margin-bottom: 4px;
+        }
+
+        .quick-action-subtitle {
+            font-size: 12px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="mobile-container">
+        <!-- Header -->
+        <div class="header">
+            <div class="logo">🇸🇦 نقوة</div>
+            <div class="tagline">منصة الفن السعودي الرقمية</div>
+        </div>
+
+        <!-- Content -->
+        <div class="content">
+            <!-- Login Section -->
+            <div id="login-section" class="section active">
+                <div class="card">
+                    <h2 style="text-align: center; margin-bottom: 20px;">تسجيل الدخول</h2>
+                    
+                    <div class="login-form">
+                        <div class="form-group">
+                            <label class="form-label">البريد الإلكتروني</label>
+                            <input type="email" class="form-input" id="email" value="majed@nuqwatech.com">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">كلمة المرور</label>
+                            <input type="password" class="form-input" id="password" value="123456">
+                        </div>
+                        
+                        <button class="btn" onclick="login()">تسجيل الدخول</button>
+                    </div>
+                    
+                    <div id="login-status"></div>
+                </div>
+            </div>
+
+            <!-- Home Section -->
+            <div id="home-section" class="section">
+                <div class="card">
+                    <h3>مرحباً في نقوة</h3>
+                    <p>اكتشف الفن السعودي الأصيل</p>
+                </div>
+
+                <div class="quick-actions">
+                    <div class="quick-action" onclick="showSection('marketplace')">
+                        <div class="quick-action-icon">🖼️</div>
+                        <div class="quick-action-title">الأعمال الفنية</div>
+                        <div class="quick-action-subtitle">تصفح المجموعة</div>
+                    </div>
+                    <div class="quick-action" onclick="showSection('heritage')">
+                        <div class="quick-action-icon">🏺</div>
+                        <div class="quick-action-title">التراث</div>
+                        <div class="quick-action-subtitle">استكشف الثقافة</div>
+                    </div>
+                </div>
+
+                <div id="featured-artworks"></div>
+            </div>
+
+            <!-- Marketplace Section -->
+            <div id="marketplace-section" class="section">
+                <div class="card">
+                    <h3>السوق الفني</h3>
+                    <p>اكتشف أعمالاً فنية سعودية أصيلة</p>
+                </div>
+                <div id="artworks-list"></div>
+            </div>
+
+            <!-- Heritage Section -->
+            <div id="heritage-section" class="section">
+                <div class="card">
+                    <h3>التراث السعودي</h3>
+                    <p>استكشف الثقافة والتراث الأصيل</p>
+                </div>
+                <div id="heritage-list"></div>
+            </div>
+
+            <!-- Profile Section -->
+            <div id="profile-section" class="section">
+                <div class="card">
+                    <h3>الملف الشخصي</h3>
+                    <div id="user-info"></div>
+                    <button class="btn btn-secondary" onclick="logout()">تسجيل الخروج</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigation -->
+        <div class="nav-tabs">
+            <button class="nav-tab" onclick="showSection('home')">
+                <span class="nav-icon">🏠</span>
+                الرئيسية
+            </button>
+            <button class="nav-tab" onclick="showSection('marketplace')">
+                <span class="nav-icon">🖼️</span>
+                السوق
+            </button>
+            <button class="nav-tab" onclick="showSection('heritage')">
+                <span class="nav-icon">🏺</span>
+                التراث
+            </button>
+            <button class="nav-tab" onclick="showSection('profile')">
+                <span class="nav-icon">👤</span>
+                الملف
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:5000/api';
+        let currentUser = null;
+        let isLoggedIn = false;
+
+        // Show loading status
+        function showStatus(element, message, type = 'loading') {
+            element.innerHTML = `<div class="status ${type}">${message}${type === 'loading' ? '<span class="spinner"></span>' : ''}</div>`;
+        }
+
+        // Login function
+        async function login() {
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const statusEl = document.getElementById('login-status');
+
+            showStatus(statusEl, 'جاري تسجيل الدخول...');
+
+            try {
+                const response = await fetch(`${API_BASE}/signin`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify({ email, password })
+                });
+
+                if (response.ok) {
+                    // Get user data
+                    const userResponse = await fetch(`${API_BASE}/user`, {
+                        credentials: 'include'
+                    });
+
+                    if (userResponse.ok) {
+                        currentUser = await userResponse.json();
+                        isLoggedIn = true;
+                        showStatus(statusEl, 'تم تسجيل الدخول بنجاح!', 'success');
+                        
+                        setTimeout(() => {
+                            showSection('home');
+                            loadData();
+                        }, 1000);
+                    } else {
+                        throw new Error('فشل في جلب بيانات المستخدم');
+                    }
+                } else {
+                    throw new Error('بيانات الدخول غير صحيحة');
+                }
+            } catch (error) {
+                showStatus(statusEl, `خطأ: ${error.message}`, 'error');
+            }
+        }
+
+        // Logout function
+        async function logout() {
+            try {
+                await fetch(`${API_BASE}/logout`, {
+                    method: 'POST',
+                    credentials: 'include'
+                });
+            } catch (error) {
+                console.error('Logout error:', error);
+            }
+            
+            currentUser = null;
+            isLoggedIn = false;
+            showSection('login');
+        }
+
+        // Show section
+        function showSection(sectionName) {
+            // Hide all sections
+            document.querySelectorAll('.section').forEach(section => {
+                section.classList.remove('active');
+            });
+
+            // Remove active from all nav tabs
+            document.querySelectorAll('.nav-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+
+            // Show target section
+            const targetSection = sectionName === 'login' ? 'login-section' : `${sectionName}-section`;
+            const section = document.getElementById(targetSection);
+            if (section) {
+                section.classList.add('active');
+            }
+
+            // Activate nav tab
+            if (sectionName !== 'login') {
+                const navTab = Array.from(document.querySelectorAll('.nav-tab')).find(tab => 
+                    tab.onclick.toString().includes(sectionName)
+                );
+                if (navTab) {
+                    navTab.classList.add('active');
+                }
+            }
+
+            // Update user info if showing profile
+            if (sectionName === 'profile' && currentUser) {
+                updateUserInfo();
+            }
+        }
+
+        // Load data
+        async function loadData() {
+            if (!isLoggedIn) return;
+
+            // Load featured artworks
+            try {
+                const response = await fetch(`${API_BASE}/artworks?limit=5`, {
+                    credentials: 'include'
+                });
+                
+                if (response.ok) {
+                    const artworks = await response.json();
+                    displayFeaturedArtworks(artworks);
+                    displayArtworks(artworks);
+                }
+            } catch (error) {
+                console.error('Error loading artworks:', error);
+            }
+
+            // Load heritage items
+            try {
+                const response = await fetch(`${API_BASE}/heritage?limit=5`, {
+                    credentials: 'include'
+                });
+                
+                if (response.ok) {
+                    const heritage = await response.json();
+                    displayHeritage(heritage);
+                }
+            } catch (error) {
+                console.error('Error loading heritage:', error);
+            }
+        }
+
+        // Display featured artworks
+        function displayFeaturedArtworks(artworks) {
+            const container = document.getElementById('featured-artworks');
+            if (!container || !artworks.length) return;
+
+            container.innerHTML = `
+                <div class="card">
+                    <h4>أعمال مميزة</h4>
+                    ${artworks.slice(0, 3).map(artwork => `
+                        <div class="artwork-card">
+                            <div class="artwork-image" style="background-image: url('${artwork.imageUrl}')"></div>
+                            <div class="artwork-info">
+                                <h4>${artwork.title}</h4>
+                                <div class="artwork-artist">الفنان: ${artwork.artist}</div>
+                                <div class="artwork-price">${artwork.price} ﷼</div>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        // Display artworks
+        function displayArtworks(artworks) {
+            const container = document.getElementById('artworks-list');
+            if (!container || !artworks.length) return;
+
+            container.innerHTML = artworks.map(artwork => `
+                <div class="artwork-card">
+                    <div class="artwork-image" style="background-image: url('${artwork.imageUrl}')"></div>
+                    <div class="artwork-info">
+                        <h4>${artwork.title}</h4>
+                        <div class="artwork-artist">الفنان: ${artwork.artist}</div>
+                        <div class="artwork-price">${artwork.price} ر.س</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Display heritage
+        function displayHeritage(heritage) {
+            const container = document.getElementById('heritage-list');
+            if (!container || !heritage.length) return;
+
+            container.innerHTML = heritage.map(item => `
+                <div class="card">
+                    <h4>${item.title}</h4>
+                    <p>${item.description}</p>
+                    <small>الفئة: ${item.category}</small>
+                </div>
+            `).join('');
+        }
+
+        // Update user info
+        function updateUserInfo() {
+            const container = document.getElementById('user-info');
+            if (!container || !currentUser) return;
+
+            container.innerHTML = `
+                <div style="text-align: center; margin: 20px 0;">
+                    <h4>${currentUser.firstName} ${currentUser.lastName}</h4>
+                    <p>${currentUser.email}</p>
+                    <p>النوع: ${currentUser.role === 'artist' ? 'فنان' : 'مجمع'}</p>
+                </div>
+            `;
+        }
+
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', function() {
+            showSection('login');
+        });
+    </script>
+</body>
+</html>
